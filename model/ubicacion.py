@@ -1,7 +1,15 @@
 from config.database import db
+
 from datetime import datetime
-from sqlalchemy import BigInteger, DateTime, Float, String
-from sqlalchemy.orm import Mapped, mapped_column
+from typing import TYPE_CHECKING
+
+from sqlalchemy import BigInteger, DateTime, Float, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+
+if TYPE_CHECKING:
+    from models.dispositivo import Dispositivo
+
 
 class Ubicacion(db.Model):
 
@@ -12,8 +20,12 @@ class Ubicacion(db.Model):
         primary_key=True
     )
 
-    dispositivo_id: Mapped[str] = mapped_column(
-        String(100),
+    dispositivo_id: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey(
+            "dispositivos.id",
+            ondelete="CASCADE"
+        ),
         nullable=False
     )
 
@@ -42,10 +54,16 @@ class Ubicacion(db.Model):
         server_default=db.func.now(),
         nullable=False
     )
-    
+
+    # Relación con Dispositivo
+    dispositivo: Mapped["Dispositivo"] = relationship(
+        "Dispositivo",
+        back_populates="ubicaciones"
+    )
+
     def __init__(
         self,
-        dispositivo_id: str,
+        dispositivo_id: int,
         latitud: float,
         longitud: float,
         velocidad: float | None = None,
