@@ -1,4 +1,5 @@
 from flask import Flask, jsonify, request
+from flask_cors import CORS
 from dotenv import load_dotenv
 
 from config.database import db, configurar_database
@@ -20,6 +21,8 @@ load_dotenv()
 # =========================================================
 
 app = Flask(__name__)
+
+CORS(app)
 
 configurar_database(app)
 
